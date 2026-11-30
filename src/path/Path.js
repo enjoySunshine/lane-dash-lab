@@ -2026,6 +2026,14 @@ const Path = PathItem.extend(
       // (#1157):
       const hitFill = options.fill && !!style.getFillColor()
       const hitCurves = options.curves
+      // The dashes of strokes are hit where they are drawn: only the parts
+      // of the stroke that their pattern leaves, with their caps, extend
+      // beyond the ends of the dashes as the canvas draws them:
+      const dashArray = hitStroke ? style.getDashArray() : null
+      const isDashed = !!dashArray && dashArray.some(function (dash) {
+        return dash > 0
+      })
+      const dashOffset = isDashed ? style.getDashOffset() : 0
       const strokeRadius = hitStroke
         ? style.getStrokeWidth() / 2
         : // Set radius to 0 when we're hit-testing fills with
